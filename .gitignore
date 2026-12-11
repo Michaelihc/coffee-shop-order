@@ -38,3 +38,8 @@ azure-logs.zip
 
 # packaged deployment artifacts
 *.zip
+.vercel
+.env*
+
+# Vercel demo static output
+vercel-static/

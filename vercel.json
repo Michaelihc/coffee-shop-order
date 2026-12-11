@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:frontend && shx rm -rf vercel-static && shx mkdir -p vercel-static && shx cp -r lib/client vercel-static/app",
+  "outputDirectory": "vercel-static",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "{src/views/**,src/static/**,node_modules/sql.js/dist/sql-wasm.wasm}",
+      "maxDuration": 30
+    }
+  },
+  "redirects": [{ "source": "/", "destination": "/app/", "permanent": false }],
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/uploads/(.*)", "destination": "/api" },
+    { "source": "/static/(.*)", "destination": "/api" },
+    { "source": "/app/(.*)", "destination": "/app/index.html" }
+  ]
+}

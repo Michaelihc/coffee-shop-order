@@ -1,0 +1,6 @@
+node_modules
+lib
+data/*.db
+env/*.user
+appPackage/build
+vercel-static

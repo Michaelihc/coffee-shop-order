@@ -8,6 +8,7 @@ async function getConfig() {
     plugins: [react()],
     define: {
       global: "globalThis",
+      __DEMO_MODE__: JSON.stringify(process.env.DEMO_MODE === "true"),
     },
     base: "/app/",
     root: resolve(__dirname, "src/client"),

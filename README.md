@@ -105,3 +105,14 @@ This path avoids Azure completely and is the fastest route to live-org testing w
 - Microsoft Learn: https://learn.microsoft.com/en-us/microsoftteams/platform/toolkit/create-new-project
 - Basic tab tutorial: https://learn.microsoft.com/en-au/microsoftteams/platform/get-started/build-basic-tab-app
 - VS Code extension: https://marketplace.visualstudio.com/items?itemName=TeamsDevApp.ms-teams-vscode-extension
+
+## Browser Demo On Vercel
+
+`vercel.json` serves the built client as static files and `api/index.ts` runs the API as a public browser demo with no Microsoft login. Build it with `DEMO_MODE=true` to show a Student/Staff switcher, and set these Vercel environment variables:
+
+- `DEMO_MODE=true`
+- `TEAMSFX_ENV=dev` (header identity and demo staff account; never use this for a real deployment)
+- `ENABLE_NOTIFICATION_DEBUG_ROUTES=false`
+- `DB_PATH=/tmp/coffee-shop.db`
+
+Demo data lives in the function's `/tmp` and resets whenever Vercel starts a new instance.
