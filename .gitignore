@@ -38,3 +38,5 @@ azure-logs.zip
 
 # packaged deployment artifacts
 *.zip
+.vercel
+.env*
