@@ -77,7 +77,8 @@ export function seedIfEmpty(db: CompatDatabase): void {
         adminIds.push("dev-user");
       }
       for (const aadId of adminIds) {
-        insertStaff.run(aadId, `Dev Admin (${aadId})`, "admin");
+        const name = process.env.DEMO_MODE === "true" ? "Demo Staff" : `Dev Admin (${aadId})`;
+        insertStaff.run(aadId, name, "admin");
       }
     }
 

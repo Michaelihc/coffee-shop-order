@@ -16,6 +16,7 @@ import {
 import { pushAuthDebug } from "./auth-debug";
 import { initI18n } from "./i18n";
 import { isTokenUsable } from "./teams-auth";
+import { DemoBar, getDemoRole, getDemoUser, isDemoMode } from "./demo-mode";
 
 let cachedAccessToken: string | undefined;
 
@@ -165,6 +166,14 @@ async function init() {
     useLocalHeaderFallback = true;
   }
 
+  const demoRole = isDemoMode && !teamsContext ? getDemoRole() : null;
+  if (demoRole) {
+    const demoUser = getDemoUser(demoRole);
+    useLocalHeaderFallback = true;
+    fallbackUserId = demoUser.userId;
+    fallbackUserName = demoUser.userName;
+  }
+
   if (useLocalHeaderFallback) {
     setAccessTokenProvider(null);
     cachedAccessToken = undefined;
@@ -180,6 +189,7 @@ async function init() {
   root.render(
     <React.StrictMode>
       <ThemedApp initialTheme={initialTheme} teamsContext={teamsContext} />
+      {demoRole && <DemoBar role={demoRole} />}
     </React.StrictMode>
   );
 }
