@@ -1,0 +1,17 @@
+App:
+  Properties:
+    Formulas: |-
+      =nfWidth = Min(App.Width, 960);
+      cInk = ColorValue("#3B2218");
+      cWhite = ColorValue("#FFFFFF");
+      cDark = ColorValue("#4A2C20");
+      cBrand = ColorValue("#9F5A37");
+      cGold = ColorValue("#DDAF6B");
+      cPaper = ColorValue("#E7D5C0");
+      cCream = ColorValue("#F3E8D1");
+      cLine = ColorValue("#DCCBB4");
+      cMuted = ColorValue("#7A6558");
+      cGreen = ColorValue("#2E7D32");
+      cAmber = ColorValue("#B26A00");
+      cRed = ColorValue("#B3261E");
+    Theme: =PowerAppsTheme
