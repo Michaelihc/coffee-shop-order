@@ -38,3 +38,9 @@ azure-logs.zip
 
 # packaged deployment artifacts
 *.zip
+
+# Power Platform build output
+power-platform/dist/
+power-platform/tests/powerfx/bin/
+power-platform/tests/powerfx/obj/
+__pycache__/
