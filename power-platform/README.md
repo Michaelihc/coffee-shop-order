@@ -40,6 +40,12 @@ You need a school Microsoft 365 account that can create Power Apps, Power Automa
 Before opening it to everyone, sign in with an account that is not in `CoffeeStaff`. Check that it can order, has no
 Queue tab and cannot open the SharePoint site.
 
+### Install a new version
+
+Build again with the same site address. Import each changed flow, choosing *Update* and the existing flow under
+*Import setup*, then turn the flow back on, because the import turns it off. For the app, import the new
+`CoffeeShop.msapp`, add the three flows again, and save with *Replace existing*. Then publish it.
+
 ## Day-to-day changes
 
 Staff edit these lists in Microsoft Lists or on the SharePoint site:
