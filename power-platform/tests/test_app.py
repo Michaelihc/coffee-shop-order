@@ -156,3 +156,18 @@ def test_switching_tab_during_a_load_still_fills_the_menu(open_app, monkeypatch)
     monkeypatch.setattr(student, "send", switch_while_waiting)
     student.tap("NavMenu")
     assert student.get("varMode") == "mine" and student.get("CountRows(colMenu)") == 12
+
+
+def test_staff_buttons_wait_for_an_update_but_not_for_a_refresh(site, open_app):
+    student = open_app(ANA)
+    student.tap("MenuAdd", Name="Latte")
+    checkout(student)
+    staff = open_app(OWNER)
+    staff.tap("NavQueue")
+    number = site.rows("CoffeeOrders")[0]["Title"]
+    staff.run("Set(varBusy, true)")
+    staff.tap("QueueNext", Number=number)
+    assert site.rows("CoffeeOrders")[0]["Status"] == "preparing" and staff.get("varUpdating") is False
+    staff.run("Set(varUpdating, true)")
+    with pytest.raises(AssertionError, match="disabled"):
+        staff.tap("QueueNext", Number=number)

@@ -23,13 +23,13 @@ You need a school Microsoft 365 account that can create Power Apps, Power Automa
    ```
    python build.py --site https://yourschool.sharepoint.com/sites/CoffeeShop
    ```
-   They are written to `dist/`.
+   They are written to `dist/`. Use the site's real address. Some schools have `/teams/` in place of `/sites/`.
 3. **Import the flows.** At [make.powerautomate.com](https://make.powerautomate.com), choose *My flows > Import >
    Import Package (Legacy)* for each of the four zip files. Under *Related resources*, choose your SharePoint
    connection, and for `CoffeeUpdateOrder` your Microsoft Teams connection too. Turn each flow on afterwards.
 4. **Run `CoffeeSetup` once.** It creates the lists, adds a sample menu and makes you the first staff member.
-5. **Open the app.** At [make.powerapps.com](https://make.powerapps.com), create a blank canvas app, then use
-   *Open > Browse* and choose `dist/CoffeeShop.msapp`.
+5. **Open the app.** At [make.powerapps.com](https://make.powerapps.com), choose *Apps > Import app > From file
+   (.msapp)* and pick `dist/CoffeeShop.msapp`.
 6. **Connect the flows to the app.** In the *Power Automate* pane, choose *Add flow* and add `CoffeeGetState`,
    `CoffeePlaceOrder` and `CoffeeUpdateOrder`. Formula errors that mention them should clear. Save and publish.
 7. **Make the flows use your connection.** On the details page of each of those three flows, edit *Run only users* and

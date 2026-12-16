@@ -10,6 +10,8 @@ Screens:
         Set(varPlaceReply, "");
         Set(varUpdateReply, "");
         Set(varBusy, false);
+        Set(varUpdating, false);
+        Set(varUpdated, false);
         Set(varPlacing, false);
         Set(varStaff, false);
         Set(varHistory, false);
@@ -261,6 +263,7 @@ Screens:
                         Size: =14
                         Text: =ThisItem.Name
                         Width: =Parent.TemplateWidth - 130
+                        Wrap: =false
                         X: =14
                         Y: =10
                   - MenuPrice:
@@ -293,6 +296,7 @@ Screens:
                         Size: =11
                         Text: =ThisItem.Details
                         Width: =Parent.TemplateWidth - 40
+                        Wrap: =false
                         X: =14
                         Y: =34
                   - MenuAvailability:
@@ -524,6 +528,7 @@ Screens:
                         Size: =13
                         Text: =ThisItem.Name
                         Width: =Parent.TemplateWidth - 230
+                        Wrap: =false
                         X: =14
                         Y: =10
                   - CartLess:
@@ -700,7 +705,7 @@ Screens:
                         RadiusTopRight: =8
                         Size: =12
                         Text: |-
-                          =ThisItem.Name & "   " & ThisItem.Times & "   " & With({load: Sum(Filter(colLoad, WindowId = ThisItem.Id), Qty)}, If(!ThisItem.Open || ThisItem.Cap <= 0, "Closed", load >= ThisItem.Cap, "Full", load >= ThisItem.Cap * 0.8, "Nearly full", load >= ThisItem.Cap * 0.5, "Busy", "Free"))
+                          =ThisItem.Name & "  ·  " & ThisItem.Times & "  ·  " & With({load: Sum(Filter(colLoad, WindowId = ThisItem.Id), Qty)}, If(!ThisItem.Open || ThisItem.Cap <= 0, "Closed", load >= ThisItem.Cap, "Full", load >= ThisItem.Cap * 0.8, "Nearly full", load >= ThisItem.Cap * 0.5, "Busy", "Free"))
                         Width: =Parent.TemplateWidth - 8
                         X: =0
                         Y: =2
@@ -946,6 +951,7 @@ Screens:
                         Text: |-
                           ="Order #" & ThisItem.Number & If(varHistory, "  " & ThisItem.Day, "")
                         Width: =Parent.TemplateWidth - 150
+                        Wrap: =false
                         X: =14
                         Y: =10
                   - OrderStatus:
@@ -994,6 +1000,7 @@ Screens:
                         Size: =11
                         Text: =ThisItem.Window & "  ·  ¥" & Text(ThisItem.Cents / 100, "0.00") & "  ·  " & If(ThisItem.Payment = "student-card", "Student card", "Pay at counter")
                         Width: =Parent.TemplateWidth - 40
+                        Wrap: =false
                         X: =14
                         Y: =74
                   - OrderCode:
@@ -1020,7 +1027,7 @@ Screens:
                         Color: =cWhite
                         DisabledColor: =cMuted
                         DisabledFill: =cLine
-                        DisplayMode: =If(varBusy, DisplayMode.Disabled, DisplayMode.Edit)
+                        DisplayMode: =If(varUpdating, DisplayMode.Disabled, DisplayMode.Edit)
                         Fill: =cGreen
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Semibold
@@ -1028,7 +1035,7 @@ Screens:
                         HoverColor: =Self.Color
                         HoverFill: =ColorFade(Self.Fill, -0.1)
                         OnSelect: |-
-                          =Set(varBusy, true);
+                          =Set(varUpdating, true);
                           Set(varError, "");
                           Set(varUpdateReply, IfError(CoffeeUpdateOrder.Run(JSON({id: ThisItem.Id, status: "collected"})).result, ""));
                           If(
@@ -1037,6 +1044,7 @@ Screens:
                               Set(varAnswer, ParseJSON(varUpdateReply));
                               If(!Boolean(varAnswer.ok), Set(varError, Text(varAnswer.error)))
                           );
+                          Set(varUpdated, true);
                           Set(varMode, "mine");
                           Select(RefreshButton)
                         PaddingLeft: =4
@@ -1184,7 +1192,7 @@ Screens:
                   Items: =Sort(Filter(colQueue, varFilter = "all" || Status = varFilter || (varFilter = "open" && Status in ["confirmed", "preparing", "ready"])), Id, SortOrder.Ascending)
                   ShowScrollbar: =true
                   TemplatePadding: =0
-                  TemplateSize: =172
+                  TemplateSize: =194
                   Width: =Parent.Width
                   WrapCount: =If(nfWidth >= 700, 2, 1)
                   X: =0
@@ -1197,7 +1205,7 @@ Screens:
                         BorderStyle: =BorderStyle.Solid
                         BorderThickness: =1
                         Fill: =cWhite
-                        Height: =164
+                        Height: =186
                         Width: =Parent.TemplateWidth - 8
                         X: =0
                         Y: =0
@@ -1213,8 +1221,9 @@ Screens:
                         PaddingRight: =0
                         PaddingTop: =0
                         Size: =14
-                        Text: ="#" & ThisItem.Number & "  " & ThisItem.Student
+                        Text: ="#" & ThisItem.Number
                         Width: =Parent.TemplateWidth - 150
+                        Wrap: =false
                         X: =14
                         Y: =10
                   - QueueStatus:
@@ -1249,7 +1258,7 @@ Screens:
                         VerticalAlign: =VerticalAlign.Top
                         Width: =Parent.TemplateWidth - 40
                         X: =14
-                        Y: =36
+                        Y: =58
                   - QueueInfo:
                       Control: Label@2.5.1
                       Properties:
@@ -1263,8 +1272,25 @@ Screens:
                         Size: =11
                         Text: =ThisItem.Window & "  ·  ¥" & Text(ThisItem.Cents / 100, "0.00") & "  ·  " & If(ThisItem.Payment = "student-card", "Student card", "Pay at counter")
                         Width: =Parent.TemplateWidth - 40
+                        Wrap: =false
                         X: =14
-                        Y: =74
+                        Y: =96
+                  - QueueStudent:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        Height: =22
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =13
+                        Text: =ThisItem.Student
+                        Width: =Parent.TemplateWidth - 40
+                        Wrap: =false
+                        X: =14
+                        Y: =34
                   - QueueNotes:
                       Control: Label@2.5.1
                       Properties:
@@ -1281,7 +1307,7 @@ Screens:
                           =If(ThisItem.Status = "ready", "Slot " & ThisItem.Slot & " · Code " & ThisItem.Code, ThisItem.Status = "cancelled", "Reason: " & ThisItem.Reason, ThisItem.Notes)
                         Width: =Parent.TemplateWidth - 40
                         X: =14
-                        Y: =96
+                        Y: =118
                   - QueueNext:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -1289,7 +1315,7 @@ Screens:
                         Color: =cWhite
                         DisabledColor: =cMuted
                         DisabledFill: =cLine
-                        DisplayMode: =If(varBusy, DisplayMode.Disabled, DisplayMode.Edit)
+                        DisplayMode: =If(varUpdating, DisplayMode.Disabled, DisplayMode.Edit)
                         Fill: =Switch(ThisItem.Status, "ready", cGreen, "preparing", cAmber, "cancelled", cRed, "collected", cMuted, cBrand)
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Semibold
@@ -1297,7 +1323,7 @@ Screens:
                         HoverColor: =Self.Color
                         HoverFill: =ColorFade(Self.Fill, -0.1)
                         OnSelect: |-
-                          =Set(varBusy, true);
+                          =Set(varUpdating, true);
                           Set(varError, "");
                           Set(varUpdateReply, IfError(CoffeeUpdateOrder.Run(JSON({id: ThisItem.Id, status: Switch(ThisItem.Status, "confirmed", "preparing", "preparing", "ready", "collected")})).result, ""));
                           If(
@@ -1306,6 +1332,7 @@ Screens:
                               Set(varAnswer, ParseJSON(varUpdateReply));
                               If(!Boolean(varAnswer.ok), Set(varError, Text(varAnswer.error)))
                           );
+                          Set(varUpdated, true);
                           Set(varMode, "queue");
                           Select(RefreshButton)
                         PaddingLeft: =4
@@ -1321,7 +1348,7 @@ Screens:
                         Visible: =ThisItem.Status in ["confirmed", "preparing", "ready"]
                         Width: =150
                         X: =14
-                        Y: =122
+                        Y: =144
                   - QueueCancel:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -1329,7 +1356,7 @@ Screens:
                         Color: =cRed
                         DisabledColor: =cMuted
                         DisabledFill: =cLine
-                        DisplayMode: =If(varBusy, DisplayMode.Disabled, DisplayMode.Edit)
+                        DisplayMode: =If(varUpdating, DisplayMode.Disabled, DisplayMode.Edit)
                         Fill: =cPaper
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Semibold
@@ -1350,7 +1377,7 @@ Screens:
                         Visible: =ThisItem.Status in ["confirmed", "preparing", "ready"]
                         Width: =90
                         X: =172
-                        Y: =122
+                        Y: =144
       - CancelPanel:
           Control: GroupContainer@1.4.0
           Variant: ManualLayout
@@ -1474,7 +1501,7 @@ Screens:
                   Color: =cWhite
                   DisabledColor: =cMuted
                   DisabledFill: =cLine
-                  DisplayMode: =If(varBusy || (varReason = "other" && IsBlank(Trim(CancelNote.Text))), DisplayMode.Disabled, DisplayMode.Edit)
+                  DisplayMode: =If(varUpdating || (varReason = "other" && IsBlank(Trim(CancelNote.Text))), DisplayMode.Disabled, DisplayMode.Edit)
                   Fill: =cRed
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Semibold
@@ -1482,7 +1509,7 @@ Screens:
                   HoverColor: =Self.Color
                   HoverFill: =ColorFade(Self.Fill, -0.1)
                   OnSelect: |-
-                    =Set(varBusy, true);
+                    =Set(varUpdating, true);
                     Set(varError, "");
                     Set(varUpdateReply, IfError(CoffeeUpdateOrder.Run(JSON({id: varCancelId, status: "cancelled", reason: varReason, note: CancelNote.Text})).result, ""));
                     If(
@@ -1491,6 +1518,7 @@ Screens:
                         Set(varAnswer, ParseJSON(varUpdateReply));
                         If(!Boolean(varAnswer.ok), Set(varError, Text(varAnswer.error)), Set(varCancelId, 0))
                     );
+                    Set(varUpdated, true);
                     Set(varMode, "queue");
                     Select(RefreshButton)
                   PaddingLeft: =4
@@ -1646,6 +1674,7 @@ Screens:
                       }
                   )))
               );
+              If(varUpdated, Set(varUpdated, false); Set(varUpdating, false));
               Set(varBusy, false)
             PaddingLeft: =4
             PaddingRight: =4
@@ -1669,7 +1698,7 @@ Screens:
             Height: =10
             OnTimerEnd: =Set(varMode, If(varView = "queue", "queue", "mine")); Select(RefreshButton)
             Repeat: =true
-            Start: =!varBusy && !varPlacing && ((varView = "queue" && varStaff) || (varView = "orders" && !varHistory && CountIf(colMine, Status in ["confirmed", "preparing", "ready"]) > 0))
+            Start: =!varBusy && !varUpdating && !varPlacing && ((varView = "queue" && varStaff) || (varView = "orders" && !varHistory && CountIf(colMine, Status in ["confirmed", "preparing", "ready"]) > 0))
             Visible: =false
             Width: =10
             X: =0
