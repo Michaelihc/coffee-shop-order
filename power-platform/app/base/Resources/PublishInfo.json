@@ -1,0 +1,11 @@
+{
+ "AppName": "Coffee Shop",
+ "BackgroundColor": "RGBA(159,90,55,1)",
+ "PublishTarget": "player",
+ "LogoFileName": "",
+ "IconColor": "RGBA(255,255,255,1)",
+ "IconName": "Edit",
+ "PublishResourcesLocally": false,
+ "PublishDataLocally": false,
+ "UserLocale": "en-US"
+}

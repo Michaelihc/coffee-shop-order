@@ -1,0 +1,1710 @@
+Screens:
+  MainScreen:
+    Properties:
+      Fill: =cCream
+      OnVisible: |-
+        =Set(varView, "menu");
+        Set(varMode, "full");
+        Set(varError, "");
+        Set(varLoaded, "");
+        Set(varPlaceReply, "");
+        Set(varUpdateReply, "");
+        Set(varBusy, false);
+        Set(varUpdating, false);
+        Set(varUpdated, false);
+        Set(varPlacing, false);
+        Set(varStaff, false);
+        Set(varHistory, false);
+        Set(varWindow, 0);
+        Set(varPayment, "student-card");
+        Set(varFilter, "open");
+        Set(varReason, "out-of-stock");
+        Set(varCancelId, 0);
+        Set(varCancelNumber, "");
+        Set(varCategory, "");
+        Select(RefreshButton)
+    Children:
+      - HeaderBar:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =cDark
+            Height: =96
+            Width: =App.Width
+            X: =0
+            Y: =0
+      - HeaderTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =cGold
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =18
+            Text: ="Coffee Shop"
+            Width: =200
+            X: =(App.Width - nfWidth) / 2 + 12
+            Y: =10
+      - HeaderUser:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =cPaper
+            Font: =Font.'Segoe UI'
+            Height: =32
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =11
+            Text: =If(varBusy, "Loading...", User().FullName)
+            Width: =210
+            X: =(App.Width + nfWidth) / 2 - 222
+            Y: =10
+      - NavMenu:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cMuted
+            DisabledFill: =cLine
+            Fill: =If(varView = "menu", cBrand, cDark)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =44
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -0.1)
+            OnSelect: =Set(varView, "menu"); Set(varError, ""); Set(varMode, "full"); Select(RefreshButton)
+            PaddingLeft: =4
+            PaddingRight: =4
+            PressedColor: =Self.Color
+            PressedFill: =ColorFade(Self.Fill, -0.2)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =12
+            Text: ="Menu"
+            Width: =nfWidth / If(varStaff, 4, 3)
+            X: =(App.Width - nfWidth) / 2 + 0 * nfWidth / If(varStaff, 4, 3)
+            Y: =52
+      - NavCart:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cMuted
+            DisabledFill: =cLine
+            Fill: =If(varView = "cart", cBrand, cDark)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =44
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -0.1)
+            OnSelect: =Set(varView, "cart"); Set(varError, ""); Set(varMode, "full"); Select(RefreshButton)
+            PaddingLeft: =4
+            PaddingRight: =4
+            PressedColor: =Self.Color
+            PressedFill: =ColorFade(Self.Fill, -0.2)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =12
+            Text: ="Cart" & If(IsEmpty(colCart), "", " (" & Sum(colCart, Qty) & ")")
+            Width: =nfWidth / If(varStaff, 4, 3)
+            X: =(App.Width - nfWidth) / 2 + 1 * nfWidth / If(varStaff, 4, 3)
+            Y: =52
+      - NavOrders:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cMuted
+            DisabledFill: =cLine
+            Fill: =If(varView = "orders", cBrand, cDark)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =44
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -0.1)
+            OnSelect: =Set(varHistory, false); Set(varView, "orders"); Set(varError, ""); Set(varMode, "mine"); Select(RefreshButton)
+            PaddingLeft: =4
+            PaddingRight: =4
+            PressedColor: =Self.Color
+            PressedFill: =ColorFade(Self.Fill, -0.2)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =12
+            Text: ="My Orders"
+            Width: =nfWidth / If(varStaff, 4, 3)
+            X: =(App.Width - nfWidth) / 2 + 2 * nfWidth / If(varStaff, 4, 3)
+            Y: =52
+      - NavQueue:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cMuted
+            DisabledFill: =cLine
+            Fill: =If(varView = "queue", cBrand, cDark)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =44
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -0.1)
+            OnSelect: =Set(varView, "queue"); Set(varError, ""); Set(varMode, "queue"); Select(RefreshButton)
+            PaddingLeft: =4
+            PaddingRight: =4
+            PressedColor: =Self.Color
+            PressedFill: =ColorFade(Self.Fill, -0.2)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =12
+            Text: ="Queue"
+            Visible: =varStaff
+            Width: =nfWidth / If(varStaff, 4, 3)
+            X: =(App.Width - nfWidth) / 2 + 3 * nfWidth / If(varStaff, 4, 3)
+            Y: =52
+      - MenuView:
+          Control: GroupContainer@1.4.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =App.Height - 112
+            Visible: =varView = "menu"
+            Width: =nfWidth - 24
+            X: =(App.Width - nfWidth) / 2 + 12
+            Y: =104
+          Children:
+            - CategoryGallery:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  Height: =44
+                  Items: =Distinct(colMenu, Category)
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Min(140, Parent.Width / 4)
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =0
+                Children:
+                  - CategoryButton:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(varCategory = ThisItem.Value, cWhite, cInk)
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        Fill: =If(varCategory = ThisItem.Value, cBrand, cPaper)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: =Set(varCategory, ThisItem.Value)
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =11
+                        Text: =ThisItem.Value
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =2
+            - MenuGallery:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =Parent.Height - 52
+                  Items: =Filter(colMenu, Category = varCategory)
+                  ShowScrollbar: =true
+                  TemplatePadding: =0
+                  TemplateSize: =104
+                  Width: =Parent.Width
+                  WrapCount: =If(nfWidth >= 700, 2, 1)
+                  X: =0
+                  Y: =52
+                Children:
+                  - MenuCard:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =cLine
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Fill: =cWhite
+                        Height: =96
+                        Width: =Parent.TemplateWidth - 8
+                        X: =0
+                        Y: =0
+                  - MenuName:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =ThisItem.Name
+                        Width: =Parent.TemplateWidth - 130
+                        Wrap: =false
+                        X: =14
+                        Y: =10
+                  - MenuPrice:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =cBrand
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: ="¥" & Text(ThisItem.Cents / 100, "0.00")
+                        Width: =88
+                        X: =Parent.TemplateWidth - 108
+                        Y: =10
+                  - MenuDetails:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cMuted
+                        Font: =Font.'Segoe UI'
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =11
+                        Text: =ThisItem.Details
+                        Width: =Parent.TemplateWidth - 40
+                        Wrap: =false
+                        X: =14
+                        Y: =34
+                  - MenuAvailability:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.SoldOut, cRed, cGreen)
+                        Font: =Font.'Segoe UI'
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =11
+                        Text: =ThisItem.Availability
+                        Width: =Parent.TemplateWidth - 160
+                        X: =14
+                        Y: =62
+                  - MenuAdd:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =cWhite
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        DisplayMode: =If(ThisItem.SoldOut, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =cBrand
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: |-
+                          =If(
+                              !IsBlank(LookUp(colCart, Id = ThisItem.Id)),
+                              Patch(colCart, LookUp(colCart, Id = ThisItem.Id), {Qty: LookUp(colCart, Id = ThisItem.Id).Qty + 1}),
+                              Collect(colCart, {Id: ThisItem.Id, Name: ThisItem.Name, Cents: ThisItem.Cents, Qty: 1})
+                          )
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =12
+                        Text: ="Add"
+                        Visible: =!(!IsBlank(LookUp(colCart, Id = ThisItem.Id)))
+                        Width: =80
+                        X: =Parent.TemplateWidth - 100
+                        Y: =56
+                  - MenuLess:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =cInk
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        Fill: =cPaper
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: |-
+                          =If(
+                              LookUp(colCart, Id = ThisItem.Id).Qty > 1,
+                              Patch(colCart, LookUp(colCart, Id = ThisItem.Id), {Qty: LookUp(colCart, Id = ThisItem.Id).Qty - 1}),
+                              Remove(colCart, LookUp(colCart, Id = ThisItem.Id))
+                          )
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="–"
+                        Tooltip: ="Remove one"
+                        Visible: =!IsBlank(LookUp(colCart, Id = ThisItem.Id))
+                        Width: =32
+                        X: =Parent.TemplateWidth - 124
+                        Y: =56
+                  - MenuQty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        Height: =32
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =13
+                        Text: =LookUp(colCart, Id = ThisItem.Id).Qty
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =!IsBlank(LookUp(colCart, Id = ThisItem.Id))
+                        Width: =40
+                        X: =Parent.TemplateWidth - 92
+                        Y: =56
+                  - MenuMore:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =cWhite
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        Fill: =cBrand
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: |-
+                          =If(
+                              !IsBlank(LookUp(colCart, Id = ThisItem.Id)),
+                              Patch(colCart, LookUp(colCart, Id = ThisItem.Id), {Qty: LookUp(colCart, Id = ThisItem.Id).Qty + 1}),
+                              Collect(colCart, {Id: ThisItem.Id, Name: ThisItem.Name, Cents: ThisItem.Cents, Qty: 1})
+                          )
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="+"
+                        Tooltip: ="Add one"
+                        Visible: =!IsBlank(LookUp(colCart, Id = ThisItem.Id))
+                        Width: =32
+                        X: =Parent.TemplateWidth - 52
+                        Y: =56
+      - CartView:
+          Control: GroupContainer@1.4.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =App.Height - 112
+            Visible: =varView = "cart"
+            Width: =nfWidth - 24
+            X: =(App.Width - nfWidth) / 2 + 12
+            Y: =104
+          Children:
+            - CartEmpty:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =cMuted
+                  Font: =Font.'Segoe UI'
+                  Height: =30
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: ="Your cart is empty."
+                  Visible: =IsEmpty(colCart)
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =40
+            - CartBrowse:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =cWhite
+                  DisabledColor: =cMuted
+                  DisabledFill: =cLine
+                  Fill: =cBrand
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =40
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -0.1)
+                  OnSelect: =Set(varView, "menu"); Set(varError, ""); Set(varMode, "full"); Select(RefreshButton)
+                  PaddingLeft: =4
+                  PaddingRight: =4
+                  PressedColor: =Self.Color
+                  PressedFill: =ColorFade(Self.Fill, -0.2)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =12
+                  Text: ="Browse menu"
+                  Visible: =IsEmpty(colCart)
+                  Width: =140
+                  X: =(Parent.Width - 140) / 2
+                  Y: =80
+            - CartGallery:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =Parent.Height - 388
+                  Items: =colCart
+                  ShowScrollbar: =true
+                  TemplatePadding: =0
+                  TemplateSize: =48
+                  Visible: =!IsEmpty(colCart)
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =0
+                Children:
+                  - CartCard:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =cLine
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Fill: =cWhite
+                        Height: =42
+                        Width: =Parent.TemplateWidth - 8
+                        X: =0
+                        Y: =0
+                  - CartName:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        Height: =22
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =13
+                        Text: =ThisItem.Name
+                        Width: =Parent.TemplateWidth - 230
+                        Wrap: =false
+                        X: =14
+                        Y: =10
+                  - CartLess:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =cInk
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        Fill: =cPaper
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: |-
+                          =If(
+                              LookUp(colCart, Id = ThisItem.Id).Qty > 1,
+                              Patch(colCart, LookUp(colCart, Id = ThisItem.Id), {Qty: LookUp(colCart, Id = ThisItem.Id).Qty - 1}),
+                              Remove(colCart, LookUp(colCart, Id = ThisItem.Id))
+                          )
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="–"
+                        Tooltip: ="Remove one"
+                        Width: =32
+                        X: =Parent.TemplateWidth - 206
+                        Y: =5
+                  - CartQty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        Height: =32
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =13
+                        Text: =ThisItem.Qty
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =36
+                        X: =Parent.TemplateWidth - 174
+                        Y: =5
+                  - CartMore:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =cWhite
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        Fill: =cBrand
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: |-
+                          =If(
+                              !IsBlank(LookUp(colCart, Id = ThisItem.Id)),
+                              Patch(colCart, LookUp(colCart, Id = ThisItem.Id), {Qty: LookUp(colCart, Id = ThisItem.Id).Qty + 1}),
+                              Collect(colCart, {Id: ThisItem.Id, Name: ThisItem.Name, Cents: ThisItem.Cents, Qty: 1})
+                          )
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="+"
+                        Tooltip: ="Add one"
+                        Width: =32
+                        X: =Parent.TemplateWidth - 138
+                        Y: =5
+                  - CartCents:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        Height: =22
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =13
+                        Text: ="¥" & Text((ThisItem.Cents * ThisItem.Qty) / 100, "0.00")
+                        Width: =80
+                        X: =Parent.TemplateWidth - 100
+                        Y: =10
+            - CartTotal:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =cInk
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =15
+                  Text: ="Total (" & Sum(colCart, Qty) & " items)   ¥" & Text(Sum(colCart, Cents * Qty) / 100, "0.00")
+                  Visible: =!IsEmpty(colCart)
+                  Width: =Parent.Width - 8
+                  X: =0
+                  Y: =Parent.Height - 388 + 8
+            - WindowTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =cInk
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =22
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: ="Pickup window"
+                  Visible: =!IsEmpty(colCart)
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =Parent.Height - 388 + 40
+            - WindowGallery:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =126
+                  Items: =colWindows
+                  ShowScrollbar: =true
+                  TemplatePadding: =0
+                  TemplateSize: =42
+                  Visible: =!IsEmpty(colCart)
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =Parent.Height - 388 + 64
+                Children:
+                  - WindowButton:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Left
+                        BorderThickness: =0
+                        Color: =If(varWindow = ThisItem.Id, cWhite, cInk)
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        DisplayMode: =If(ThisItem.Open, DisplayMode.Edit, DisplayMode.Disabled)
+                        Fill: =If(varWindow = ThisItem.Id, cBrand, cWhite)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: =Set(varWindow, ThisItem.Id)
+                        PaddingLeft: =14
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =12
+                        Text: |-
+                          =ThisItem.Name & "  ·  " & ThisItem.Times & "  ·  " & With({load: Sum(Filter(colLoad, WindowId = ThisItem.Id), Qty)}, If(!ThisItem.Open || ThisItem.Cap <= 0, "Closed", load >= ThisItem.Cap, "Full", load >= ThisItem.Cap * 0.8, "Nearly full", load >= ThisItem.Cap * 0.5, "Busy", "Free"))
+                        Width: =Parent.TemplateWidth - 8
+                        X: =0
+                        Y: =2
+            - PayCard:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =If(varPayment = "student-card", cWhite, cInk)
+                  DisabledColor: =cMuted
+                  DisabledFill: =cLine
+                  Fill: =If(varPayment = "student-card", cBrand, cWhite)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =38
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -0.1)
+                  OnSelect: =Set(varPayment, "student-card")
+                  PaddingLeft: =4
+                  PaddingRight: =4
+                  PressedColor: =Self.Color
+                  PressedFill: =ColorFade(Self.Fill, -0.2)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =12
+                  Text: ="Student card"
+                  Visible: =!IsEmpty(colCart)
+                  Width: =Parent.Width / 2 - 8
+                  X: =0
+                  Y: =Parent.Height - 388 + 200
+            - PayCounter:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =If(varPayment = "pay-at-collect", cWhite, cInk)
+                  DisabledColor: =cMuted
+                  DisabledFill: =cLine
+                  Fill: =If(varPayment = "pay-at-collect", cBrand, cWhite)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =38
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -0.1)
+                  OnSelect: =Set(varPayment, "pay-at-collect")
+                  PaddingLeft: =4
+                  PaddingRight: =4
+                  PressedColor: =Self.Color
+                  PressedFill: =ColorFade(Self.Fill, -0.2)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =12
+                  Text: ="Pay at counter"
+                  Visible: =!IsEmpty(colCart)
+                  Width: =Parent.Width / 2 - 8
+                  X: =Parent.Width / 2
+                  Y: =Parent.Height - 388 + 200
+            - NotesInput:
+                Control: Classic/TextInput@2.2.1
+                Properties:
+                  AccessibleLabel: ="Notes (optional)"
+                  BorderColor: =cLine
+                  BorderThickness: =1
+                  Color: =cInk
+                  Default: =""
+                  Fill: =cWhite
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HintText: ="Notes (optional)"
+                  MaxLength: =200
+                  Size: =12
+                  Visible: =!IsEmpty(colCart)
+                  Width: =Parent.Width - 8
+                  X: =0
+                  Y: =Parent.Height - 388 + 252
+            - PlaceButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =cWhite
+                  DisabledColor: =cMuted
+                  DisabledFill: =cLine
+                  DisplayMode: =If(varPlacing || varWindow = 0, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =cBrand
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =52
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -0.1)
+                  OnSelect: |-
+                    =Set(varPlacing, true);
+                    Set(varError, "");
+                    Set(
+                        varPlaceReply,
+                        IfError(
+                            CoffeePlaceOrder.Run(
+                                JSON({windowId: varWindow, payment: varPayment, notes: NotesInput.Text, items: ForAll(colCart, {id: Id, qty: Qty})})
+                            ).result,
+                            ""
+                        )
+                    );
+                    If(
+                        IsBlank(varPlaceReply),
+                        Set(varError, "No answer from the server. Check My Orders before trying again."),
+                        Set(varPlaced, ParseJSON(varPlaceReply));
+                        If(
+                            Boolean(varPlaced.ok),
+                            Clear(colCart);
+                            Reset(NotesInput);
+                            Set(varWindow, 0);
+                            Set(varHistory, false);
+                            Set(varView, "orders"),
+                            Set(varError, Text(varPlaced.error))
+                        )
+                    );
+                    Set(varPlacing, false);
+                    Set(varMode, "full");
+                    Select(RefreshButton)
+                  PaddingLeft: =4
+                  PaddingRight: =4
+                  PressedColor: =Self.Color
+                  PressedFill: =ColorFade(Self.Fill, -0.2)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =15
+                  Text: =If(varPlacing, "Placing order...", varWindow = 0, "Choose a pickup window", "Place order")
+                  Visible: =!IsEmpty(colCart)
+                  Width: =Parent.Width - 8
+                  X: =0
+                  Y: =Parent.Height - 388 + 312
+      - OrdersView:
+          Control: GroupContainer@1.4.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =App.Height - 112
+            Visible: =varView = "orders"
+            Width: =nfWidth - 24
+            X: =(App.Width - nfWidth) / 2 + 12
+            Y: =104
+          Children:
+            - OrdersTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =cInk
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =32
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  Text: =If(varHistory, "Order history", "Today's orders")
+                  Width: =Parent.Width - 160
+                  X: =0
+                  Y: =0
+            - HistoryButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =cInk
+                  DisabledColor: =cMuted
+                  DisabledFill: =cLine
+                  DisplayMode: =If(varBusy, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =cPaper
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =32
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -0.1)
+                  OnSelect: =Set(varHistory, !varHistory); Set(varMode, If(varHistory, "history", "mine")); Select(RefreshButton)
+                  PaddingLeft: =4
+                  PaddingRight: =4
+                  PressedColor: =Self.Color
+                  PressedFill: =ColorFade(Self.Fill, -0.2)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =11
+                  Text: =If(varHistory, "Today only", "View history")
+                  Width: =130
+                  X: =Parent.Width - 138
+                  Y: =0
+            - OrdersEmpty:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =cMuted
+                  Font: =Font.'Segoe UI'
+                  Height: =30
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =If(varBusy, "Loading...", "No orders yet.")
+                  Visible: =IsEmpty(colMine)
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =60
+            - OrdersGallery:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =Parent.Height - 40
+                  Items: =colMine
+                  ShowScrollbar: =true
+                  TemplatePadding: =0
+                  TemplateSize: =156
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =40
+                Children:
+                  - OrderCard:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =cLine
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Fill: =cWhite
+                        Height: =148
+                        Width: =Parent.TemplateWidth - 8
+                        X: =0
+                        Y: =0
+                  - OrderNumber:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: |-
+                          ="Order #" & ThisItem.Number & If(varHistory, "  " & ThisItem.Day, "")
+                        Width: =Parent.TemplateWidth - 150
+                        Wrap: =false
+                        X: =14
+                        Y: =10
+                  - OrderStatus:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =Switch(ThisItem.Status, "ready", cGreen, "preparing", cAmber, "cancelled", cRed, "collected", cMuted, cBrand)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =Proper(ThisItem.Status)
+                        Width: =108
+                        X: =Parent.TemplateWidth - 128
+                        Y: =10
+                  - OrderItems:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =ThisItem.Items
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.TemplateWidth - 40
+                        X: =14
+                        Y: =36
+                  - OrderInfo:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cMuted
+                        Font: =Font.'Segoe UI'
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =11
+                        Text: =ThisItem.Window & "  ·  ¥" & Text(ThisItem.Cents / 100, "0.00") & "  ·  " & If(ThisItem.Payment = "student-card", "Student card", "Pay at counter")
+                        Width: =Parent.TemplateWidth - 40
+                        Wrap: =false
+                        X: =14
+                        Y: =74
+                  - OrderCode:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.Status = "ready", cGreen, cMuted)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(ThisItem.Status = "ready", FontWeight.Bold, FontWeight.Normal)
+                        Height: =32
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =If(ThisItem.Status = "ready", 13, 11)
+                        Text: |-
+                          =If(ThisItem.Status = "ready", "Slot " & ThisItem.Slot & " · Code " & ThisItem.Code, ThisItem.Status = "cancelled", "Reason: " & ThisItem.Reason, ThisItem.Notes)
+                        Width: =Parent.TemplateWidth - 190
+                        X: =14
+                        Y: =104
+                  - OrderCollect:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =cWhite
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        DisplayMode: =If(varUpdating, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =cGreen
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: |-
+                          =Set(varUpdating, true);
+                          Set(varError, "");
+                          Set(varUpdateReply, IfError(CoffeeUpdateOrder.Run(JSON({id: ThisItem.Id, status: "collected"})).result, ""));
+                          If(
+                              IsBlank(varUpdateReply),
+                              Set(varError, "No answer from the server. Please try again."),
+                              Set(varAnswer, ParseJSON(varUpdateReply));
+                              If(!Boolean(varAnswer.ok), Set(varError, Text(varAnswer.error)))
+                          );
+                          Set(varUpdated, true);
+                          Set(varMode, "mine");
+                          Select(RefreshButton)
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =12
+                        Text: ="Confirm pickup"
+                        Visible: =ThisItem.Status = "ready" && !varHistory
+                        Width: =140
+                        X: =Parent.TemplateWidth - 160
+                        Y: =104
+                  - OrderAgain:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =cInk
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        Fill: =cPaper
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: |-
+                          =ForAll(
+                              Table(ParseJSON(ThisItem.ItemsJson)) As line,
+                              With(
+                                  {item: LookUp(colMenu, Id = Value(line.Value.id))},
+                                  If(
+                                      !IsBlank(item.Id) && !item.SoldOut && IsBlank(LookUp(colCart, Id = item.Id)),
+                                      Collect(colCart, {Id: item.Id, Name: item.Name, Cents: item.Cents, Qty: Value(line.Value.qty)})
+                                  )
+                              )
+                          );
+                          Set(varView, "cart")
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =12
+                        Text: ="Order again"
+                        Visible: =ThisItem.Status = "collected"
+                        Width: =110
+                        X: =Parent.TemplateWidth - 130
+                        Y: =104
+      - QueueView:
+          Control: GroupContainer@1.4.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =App.Height - 112
+            Visible: =varView = "queue" && varStaff
+            Width: =nfWidth - 24
+            X: =(App.Width - nfWidth) / 2 + 12
+            Y: =104
+          Children:
+            - QueueCounts:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =cInk
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =13
+                  Text: =CountIf(colQueue, Status = "confirmed") & " confirmed  ·  " & CountIf(colQueue, Status = "preparing") & " preparing  ·  " & CountIf(colQueue, Status = "ready") & " ready"
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =0
+            - FilterGallery:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  Height: =40
+                  Items: =["open", "confirmed", "preparing", "ready", "all"]
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Min(120, Parent.Width / 5)
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =32
+                Children:
+                  - FilterButton:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(varFilter = ThisItem.Value, cWhite, cInk)
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        Fill: =If(varFilter = ThisItem.Value, cBrand, cPaper)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: =Set(varFilter, ThisItem.Value)
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: =Proper(ThisItem.Value)
+                        Width: =Parent.TemplateWidth - 4
+                        X: =0
+                        Y: =2
+            - QueueEmpty:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =cMuted
+                  Font: =Font.'Segoe UI'
+                  Height: =30
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =If(varBusy, "Loading...", "No orders here.")
+                  Visible: =IsEmpty(QueueGallery.AllItems)
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =100
+            - QueueGallery:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =Parent.Height - 80
+                  Items: =Sort(Filter(colQueue, varFilter = "all" || Status = varFilter || (varFilter = "open" && Status in ["confirmed", "preparing", "ready"])), Id, SortOrder.Ascending)
+                  ShowScrollbar: =true
+                  TemplatePadding: =0
+                  TemplateSize: =194
+                  Width: =Parent.Width
+                  WrapCount: =If(nfWidth >= 700, 2, 1)
+                  X: =0
+                  Y: =80
+                Children:
+                  - QueueCard:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =cLine
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Fill: =cWhite
+                        Height: =186
+                        Width: =Parent.TemplateWidth - 8
+                        X: =0
+                        Y: =0
+                  - QueueNumber:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: ="#" & ThisItem.Number
+                        Width: =Parent.TemplateWidth - 150
+                        Wrap: =false
+                        X: =14
+                        Y: =10
+                  - QueueStatus:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =Switch(ThisItem.Status, "ready", cGreen, "preparing", cAmber, "cancelled", cRed, "collected", cMuted, cBrand)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =Proper(ThisItem.Status)
+                        Width: =108
+                        X: =Parent.TemplateWidth - 128
+                        Y: =10
+                  - QueueItems:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =ThisItem.Items
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.TemplateWidth - 40
+                        X: =14
+                        Y: =58
+                  - QueueInfo:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cMuted
+                        Font: =Font.'Segoe UI'
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =11
+                        Text: =ThisItem.Window & "  ·  ¥" & Text(ThisItem.Cents / 100, "0.00") & "  ·  " & If(ThisItem.Payment = "student-card", "Student card", "Pay at counter")
+                        Width: =Parent.TemplateWidth - 40
+                        Wrap: =false
+                        X: =14
+                        Y: =96
+                  - QueueStudent:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cInk
+                        Font: =Font.'Segoe UI'
+                        Height: =22
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =13
+                        Text: =ThisItem.Student
+                        Width: =Parent.TemplateWidth - 40
+                        Wrap: =false
+                        X: =14
+                        Y: =34
+                  - QueueNotes:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cBrand
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: |-
+                          =If(ThisItem.Status = "ready", "Slot " & ThisItem.Slot & " · Code " & ThisItem.Code, ThisItem.Status = "cancelled", "Reason: " & ThisItem.Reason, ThisItem.Notes)
+                        Width: =Parent.TemplateWidth - 40
+                        X: =14
+                        Y: =118
+                  - QueueNext:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =cWhite
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        DisplayMode: =If(varUpdating, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =Switch(ThisItem.Status, "ready", cGreen, "preparing", cAmber, "cancelled", cRed, "collected", cMuted, cBrand)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: |-
+                          =Set(varUpdating, true);
+                          Set(varError, "");
+                          Set(varUpdateReply, IfError(CoffeeUpdateOrder.Run(JSON({id: ThisItem.Id, status: Switch(ThisItem.Status, "confirmed", "preparing", "preparing", "ready", "collected")})).result, ""));
+                          If(
+                              IsBlank(varUpdateReply),
+                              Set(varError, "No answer from the server. Please try again."),
+                              Set(varAnswer, ParseJSON(varUpdateReply));
+                              If(!Boolean(varAnswer.ok), Set(varError, Text(varAnswer.error)))
+                          );
+                          Set(varUpdated, true);
+                          Set(varMode, "queue");
+                          Select(RefreshButton)
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =12
+                        Text: =Switch(ThisItem.Status, "confirmed", "Start preparing", "preparing", "Mark ready", "Mark collected")
+                        Visible: =ThisItem.Status in ["confirmed", "preparing", "ready"]
+                        Width: =150
+                        X: =14
+                        Y: =144
+                  - QueueCancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =cRed
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        DisplayMode: =If(varUpdating, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =cPaper
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: =Set(varCancelId, ThisItem.Id); Set(varCancelNumber, ThisItem.Number); Set(varReason, "out-of-stock"); Reset(CancelNote)
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =12
+                        Text: ="Cancel"
+                        Visible: =ThisItem.Status in ["confirmed", "preparing", "ready"]
+                        Width: =90
+                        X: =172
+                        Y: =144
+      - CancelPanel:
+          Control: GroupContainer@1.4.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =cBrand
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =2
+            DropShadow: =DropShadow.Bold
+            Fill: =cWhite
+            Height: =292
+            Visible: =varCancelId > 0
+            Width: =Min(400, App.Width - 24)
+            X: =(App.Width - Min(400, App.Width - 24)) / 2
+            Y: =130
+          Children:
+            - CancelTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =cInk
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =15
+                  Text: |-
+                    ="Cancel order #" & varCancelNumber & "?"
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =14
+            - ReasonGallery:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =120
+                  Items: =["out-of-stock", "over-capacity", "other"]
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =40
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =50
+                Children:
+                  - ReasonButton:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(varReason = ThisItem.Value, cWhite, cInk)
+                        DisabledColor: =cMuted
+                        DisabledFill: =cLine
+                        Fill: =If(varReason = ThisItem.Value, cBrand, cPaper)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -0.1)
+                        OnSelect: =Set(varReason, ThisItem.Value)
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PressedColor: =Self.Color
+                        PressedFill: =ColorFade(Self.Fill, -0.2)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =12
+                        Text: =Switch(ThisItem.Value, "out-of-stock", "Out of stock", "over-capacity", "Too many orders", "Other")
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =2
+            - CancelNote:
+                Control: Classic/TextInput@2.2.1
+                Properties:
+                  AccessibleLabel: ="Note for the student"
+                  BorderColor: =cLine
+                  BorderThickness: =1
+                  Color: =cInk
+                  Default: =""
+                  Fill: =cWhite
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HintText: ="Note for the student"
+                  MaxLength: =200
+                  Size: =12
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =178
+            - CancelBack:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =cInk
+                  DisabledColor: =cMuted
+                  DisabledFill: =cLine
+                  Fill: =cPaper
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =38
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -0.1)
+                  OnSelect: =Set(varCancelId, 0)
+                  PaddingLeft: =4
+                  PaddingRight: =4
+                  PressedColor: =Self.Color
+                  PressedFill: =ColorFade(Self.Fill, -0.2)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =12
+                  Text: ="Keep order"
+                  Width: =Parent.Width / 2 - 24
+                  X: =16
+                  Y: =238
+            - CancelConfirm:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =cWhite
+                  DisabledColor: =cMuted
+                  DisabledFill: =cLine
+                  DisplayMode: =If(varUpdating || (varReason = "other" && IsBlank(Trim(CancelNote.Text))), DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =cRed
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =38
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -0.1)
+                  OnSelect: |-
+                    =Set(varUpdating, true);
+                    Set(varError, "");
+                    Set(varUpdateReply, IfError(CoffeeUpdateOrder.Run(JSON({id: varCancelId, status: "cancelled", reason: varReason, note: CancelNote.Text})).result, ""));
+                    If(
+                        IsBlank(varUpdateReply),
+                        Set(varError, "No answer from the server. Please try again."),
+                        Set(varAnswer, ParseJSON(varUpdateReply));
+                        If(!Boolean(varAnswer.ok), Set(varError, Text(varAnswer.error)), Set(varCancelId, 0))
+                    );
+                    Set(varUpdated, true);
+                    Set(varMode, "queue");
+                    Select(RefreshButton)
+                  PaddingLeft: =4
+                  PaddingRight: =4
+                  PressedColor: =Self.Color
+                  PressedFill: =ColorFade(Self.Fill, -0.2)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =12
+                  Text: ="Cancel order"
+                  Width: =Parent.Width / 2 - 24
+                  X: =Parent.Width / 2 + 8
+                  Y: =238
+      - ErrorBar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cMuted
+            DisabledFill: =cLine
+            Fill: =cRed
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =48
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -0.1)
+            OnSelect: =Set(varError, "")
+            PaddingLeft: =4
+            PaddingRight: =4
+            PressedColor: =Self.Color
+            PressedFill: =ColorFade(Self.Fill, -0.2)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: =varError
+            Tooltip: ="Tap to close"
+            Visible: =!IsBlank(varError)
+            Width: =nfWidth - 24
+            X: =(App.Width - nfWidth) / 2 + 12
+            Y: =App.Height - 60
+      - RefreshButton:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cMuted
+            DisabledFill: =cLine
+            Fill: =cBrand
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =10
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -0.1)
+            OnSelect: |-
+              =Set(varBusy, true);
+              With(
+                  {reply: IfError(CoffeeGetState.Run(JSON({mode: varMode})).result, "")},
+                  If(
+                      IsBlank(reply),
+                      Set(varError, nfLoadError),
+                      Set(varState, ParseJSON(reply));
+                      If(varError = nfLoadError, Set(varError, ""))
+                  );
+                  Set(varLoaded, If(IsBlank(reply), "", Text(varState.mode)))
+              );
+              If(
+                  !IsBlank(varLoaded),
+                  If(varLoaded in ["full", "queue"], Set(varStaff, Boolean(varState.isStaff)));
+                  If(
+                      varLoaded = "full",
+                      ClearCollect(
+                          colMenu,
+                          ForAll(
+                              Table(varState.menu) As row,
+                              With(
+                                  {
+                                      made: Coalesce(Boolean(row.Value.MadeToOrder), false),
+                                      stock: Value(row.Value.Stock),
+                                      open: Coalesce(Boolean(row.Value.Available), false)
+                                  },
+                                  {
+                                      Id: Value(row.Value.Id),
+                                      Name: Text(row.Value.Title),
+                                      Category: Text(row.Value.Category),
+                                      Details: Text(row.Value.Details),
+                                      Cents: Round(Value(row.Value.Price) * 100, 0),
+                                      SoldOut: !open || (!made && !IsBlank(stock) && stock <= 0),
+                                      Availability: If(
+                                          !open || (!made && !IsBlank(stock) && stock <= 0), "Sold out",
+                                          made, "Made fresh",
+                                          IsBlank(stock), "Available",
+                                          stock <= 3, "Only " & stock & " left",
+                                          stock & " left"
+                                      )
+                                  }
+                              )
+                          )
+                      );
+                      ClearCollect(
+                          colWindows,
+                          ForAll(
+                              Table(varState.windows) As row,
+                              {
+                                  Id: Value(row.Value.Id),
+                                  Name: Text(row.Value.Title),
+                                  Times: Text(row.Value.StartsAt) & " – " & Text(row.Value.EndsAt),
+                                  Cap: Value(row.Value.Cap),
+                                  Open: Coalesce(Boolean(row.Value.Active), false)
+                              }
+                          )
+                      );
+                      If(IsBlank(varCategory), Set(varCategory, First(colMenu).Category))
+                  );
+                  If(
+                      varLoaded = "full",
+                      ClearCollect(colLoad, ForAll(Table(varState.load) As row, {WindowId: Value(row.Value.w), Qty: Value(row.Value.q)}))
+                  );
+                  If(varLoaded <> "queue", ClearCollect(colMine, ForAll(
+                      Table(varState.mine) As row,
+                      {
+                          Id: Value(row.Value.Id),
+                          Number: Text(row.Value.Title),
+                          Day: Text(row.Value.BusinessDate),
+                          Status: Text(row.Value.Status),
+                          Student: Text(row.Value.StudentName),
+                          Window: Text(row.Value.WindowName),
+                          Payment: Text(row.Value.Payment),
+                          Items: Text(row.Value.ItemsText),
+                          ItemsJson: Text(row.Value.ItemsJson),
+                          Cents: Value(row.Value.TotalCents),
+                          Code: Text(row.Value.PickupCode),
+                          Slot: Value(row.Value.Slot),
+                          Notes: Text(row.Value.Notes),
+                          Reason: Coalesce(Text(row.Value.CancelNote), Substitute(Text(row.Value.CancelReason), "-", " "))
+                      }
+                  )));
+                  If(varLoaded = "queue", ClearCollect(colQueue, ForAll(
+                      Table(varState.queue) As row,
+                      {
+                          Id: Value(row.Value.Id),
+                          Number: Text(row.Value.Title),
+                          Day: Text(row.Value.BusinessDate),
+                          Status: Text(row.Value.Status),
+                          Student: Text(row.Value.StudentName),
+                          Window: Text(row.Value.WindowName),
+                          Payment: Text(row.Value.Payment),
+                          Items: Text(row.Value.ItemsText),
+                          ItemsJson: Text(row.Value.ItemsJson),
+                          Cents: Value(row.Value.TotalCents),
+                          Code: Text(row.Value.PickupCode),
+                          Slot: Value(row.Value.Slot),
+                          Notes: Text(row.Value.Notes),
+                          Reason: Coalesce(Text(row.Value.CancelNote), Substitute(Text(row.Value.CancelReason), "-", " "))
+                      }
+                  )))
+              );
+              If(varUpdated, Set(varUpdated, false); Set(varUpdating, false));
+              Set(varBusy, false)
+            PaddingLeft: =4
+            PaddingRight: =4
+            PressedColor: =Self.Color
+            PressedFill: =ColorFade(Self.Fill, -0.2)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: ="Refresh"
+            Visible: =false
+            Width: =10
+            X: =0
+            Y: =0
+      - RefreshTimer:
+          Control: Timer@2.0.1
+          Properties:
+            AutoStart: =false
+            Duration: =If(varView = "queue", 30000, 120000)
+            Height: =10
+            OnTimerEnd: =Set(varMode, If(varView = "queue", "queue", "mine")); Select(RefreshButton)
+            Repeat: =true
+            Start: =!varBusy && !varUpdating && !varPlacing && ((varView = "queue" && varStaff) || (varView = "orders" && !varHistory && CountIf(colMine, Status in ["confirmed", "preparing", "ready"]) > 0))
+            Visible: =false
+            Width: =10
+            X: =0
+            Y: =0

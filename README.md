@@ -2,6 +2,8 @@
 
 This repo now contains a working Microsoft Teams tab app scaffold generated with the current Microsoft 365 Agents Toolkit CLI. It gives us a local Express server, Teams app manifest, local debug config, and a starter tab UI for a coffee ordering experience.
 
+A version built on Power Apps, Power Automate and SharePoint lists, which needs no server, is in [power-platform](power-platform/README.md).
+
 ## What was set up
 
 - `teamsapp new -c tab-non-sso -l typescript -n coffeeshoporder`

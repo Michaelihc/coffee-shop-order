@@ -1,0 +1,10 @@
+{
+ "DocVersion": "1.348",
+ "MinVersionToLoad": "1.348",
+ "MSAppStructureVersion": "2.4.0",
+ "LastSavedDateTimeUTC": "12/15/2026 00:00:00",
+ "AnalysisOptions": {
+  "DataflowAnalysisEnabled": true,
+  "DataflowAnalysisFlagStateToggledByUser": false
+ }
+}
