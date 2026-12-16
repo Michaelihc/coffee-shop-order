@@ -2,6 +2,7 @@ App:
   Properties:
     Formulas: |-
       =nfWidth = Min(App.Width, 960);
+      nfLoadError = "Could not load the latest information. Please try again.";
       cInk = ColorValue("#3B2218");
       cWhite = ColorValue("#FFFFFF");
       cDark = ColorValue("#4A2C20");

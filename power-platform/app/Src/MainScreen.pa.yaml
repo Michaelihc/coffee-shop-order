@@ -1580,7 +1580,12 @@ Screens:
               =Set(varBusy, true);
               With(
                   {reply: IfError(CoffeeGetState.Run(JSON({mode: varMode})).result, "")},
-                  If(IsBlank(reply), Set(varError, "Could not load the latest information. Please try again."), Set(varState, ParseJSON(reply)));
+                  If(
+                      IsBlank(reply),
+                      Set(varError, nfLoadError),
+                      Set(varState, ParseJSON(reply));
+                      If(varError = nfLoadError, Set(varError, ""))
+                  );
                   Set(varLoaded, If(IsBlank(reply), "", Text(varState.mode)))
               );
               If(
@@ -1694,7 +1699,7 @@ Screens:
           Control: Timer@2.0.1
           Properties:
             AutoStart: =false
-            Duration: =If(varView = "queue", 15000, 60000)
+            Duration: =If(varView = "queue", 30000, 120000)
             Height: =10
             OnTimerEnd: =Set(varMode, If(varView = "queue", "queue", "mine")); Select(RefreshButton)
             Repeat: =true

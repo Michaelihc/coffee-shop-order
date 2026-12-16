@@ -171,3 +171,15 @@ def test_staff_buttons_wait_for_an_update_but_not_for_a_refresh(site, open_app):
     staff.run("Set(varUpdating, true)")
     with pytest.raises(AssertionError, match="disabled"):
         staff.tap("QueueNext", Number=number)
+
+
+def test_load_error_clears_once_loading_works_again(open_app, monkeypatch):
+    student = open_app(ANA)
+    send = student.send
+    with monkeypatch.context() as broken:
+        broken.setattr(student, "send", lambda **message: send(**{
+            **message, "formula": message["formula"].replace('CallFlow("CoffeeGetState", JSON({mode: varMode})).result', '""')}))
+        student.tap("NavMenu")
+    assert "Could not load" in student.get("varError")
+    student.run("Select(RefreshButton)")
+    assert student.get("varError") in ("", None)

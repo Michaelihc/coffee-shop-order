@@ -59,7 +59,10 @@ Students get a Teams message when an order is ready or cancelled. The time zone 
 - Stock cannot be oversold. The window capacity and daily spending limit are checked just before an order is saved, so
   orders placed at the same moment can go slightly over.
 - Two orders marked ready at the same moment can get the same slot number. Their pickup codes still differ.
-- My Orders refreshes every minute while an order is open, and the queue every 15 seconds.
+- My Orders refreshes every two minutes while an order is open, and the queue every 30 seconds.
+- Microsoft limits how many flow actions run in 24 hours: 6,000 per Microsoft 365 user or, until Microsoft ends its
+  transition period, 10,000 per flow. An open queue screen uses about 840 an hour, so close it outside opening hours.
+  Over the limit, flows slow down first. See [Microsoft's request limits](https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations).
 - All flows share the owner's connection, which SharePoint limits to 600 requests a minute, and the owner's account
   must stay active. A school service account is the best owner.
 

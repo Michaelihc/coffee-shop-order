@@ -216,6 +216,9 @@ APP_TRIGGER = {"type": "Request", "kind": "PowerAppV2", "inputs": {"schema": {
         "x-ms-content-hint": "TEXT", "x-ms-dynamically-added": True}}}}}
 
 
+EMAIL = "@toLower(coalesce(triggerOutputs()?['headers']?['x-ms-user-email'], ''))"
+
+
 def caller_steps(**variables):
     """Who is calling. The platform sets these headers, so the app cannot fake them.
 
@@ -226,7 +229,7 @@ def caller_steps(**variables):
     for name, (kind, value) in variables.items():
         steps.add(f"Start_{name}", variable(name, kind, value))
     return (steps
-            .add("Email", compose(f"@toLower(coalesce({headers}?['x-ms-user-email'], ''))"))
+            .add("Email", compose(EMAIL))
             .add("Full_name", compose(f"@base64ToString(coalesce({headers}?['x-ms-user-name-encoded'], ''))"))
             .add("Request", compose("@json(triggerBody()?['text'])"))
             .add("Today", compose(f"@convertFromUtc(utcNow(), '{TIME_ZONE}', 'yyyy-MM-dd')")))
@@ -267,38 +270,38 @@ NO_ROWS = "json('[]')"
 
 
 def get_state():
-    """Everything the app shows. `mode` is full, mine, queue or history."""
-    s = caller_steps()
-    s.add("Mode", compose("@coalesce(outputs('Request')?['mode'], 'full')"))
-    s.add("Day", compose("@if(empty(coalesce(outputs('Request')?['date'], '')), outputs('Today'), outputs('Request')?['date'])"))
+    """Everything the app shows. `mode` is full, mine, queue or history.
+
+    The app calls this most, and every action counts towards the daily request limit, so it uses as few as it can.
+    """
+    mode = "coalesce(json(triggerBody()?['text'])?['mode'], 'full')"
+    s = Steps()
+    s.add("Email", compose(EMAIL))
+    s.add("Read_staff", read_staff())
+    day = f"concat('BusinessDate eq ''', convertFromUtc(utcNow(), '{TIME_ZONE}', 'yyyy-MM-dd'), '''&$top=2000')"
+    history = "concat('StudentEmail eq ''', replace(outputs('Email'), '''', ''''''), '''&$top=50')"
+    s.add("Read_orders", sharepoint("GET", items_uri(
+        "CoffeeOrders", "?$select=Id,Title,BusinessDate,StudentEmail,StudentName,WindowId,WindowName,Payment,Status,ItemsText,"
+        "ItemsJson,TotalCents,MadeToOrderQty,PickupCode,Slot,Notes,CancelReason,CancelNote&$orderby=Id desc"
+        f"&$filter=@{{if(equals({mode}, 'history'), {history}, {day})}}")))
+    s.add("Mine", query("@body('Read_orders')?['value']", "@equals(toLower(item()?['StudentEmail']), outputs('Email'))"))
     reads = (Steps()
              .add("Read_menu", sharepoint("GET", items_uri(
                  "CoffeeMenu", "?$select=Id,Title,Category,Details,Price,MadeToOrder,Stock,Available&$orderby=SortOrder&$top=500")), after=[])
              .add("Read_windows", sharepoint("GET", items_uri(
-                 "CoffeeWindows", "?$select=Id,Title,StartsAt,EndsAt,Cap,Active&$orderby=SortOrder&$top=100")), after=[]))
-    s.add("Load_menu", condition("@equals(outputs('Mode'), 'full')", dict(reads)))
-    s.add("Check_staff", condition("@contains(json('[\"full\",\"queue\"]'), outputs('Mode'))", only("Read_staff", read_staff())))
-    s.add("Order_filter", compose(
-        "@if(equals(outputs('Mode'), 'history'), "
-        "concat('StudentEmail eq ''', replace(outputs('Email'), '''', ''''''), '''&$top=50'), "
-        "concat('BusinessDate eq ''', replace(outputs('Day'), '''', ''), '''&$top=2000'))"))
-    s.add("Read_orders", sharepoint("GET", items_uri(
-        "CoffeeOrders", "?$select=Id,Title,BusinessDate,StudentEmail,StudentName,WindowId,WindowName,Payment,Status,ItemsText,"
-        "ItemsJson,TotalCents,MadeToOrderQty,PickupCode,Slot,Notes,CancelReason,CancelNote&$orderby=Id desc"
-        "&$filter=@{outputs('Order_filter')}")))
-    s.add("Mine", query("@body('Read_orders')?['value']", "@equals(toLower(item()?['StudentEmail']), outputs('Email'))"))
-    s.add("Active", query("@body('Read_orders')?['value']", "@" + ACTIVE))
-    # Only counts leave the flow here, so students never see each other's orders.
-    s.add("Window_load", select("@body('Active')", {"w": "@item()?['WindowId']", "q": "@item()?['MadeToOrderQty']"}))
+                 "CoffeeWindows", "?$select=Id,Title,StartsAt,EndsAt,Cap,Active&$orderby=SortOrder&$top=100")), after=[])
+             # Only counts leave the flow here, so students never see each other's orders.
+             .add("Window_load", select("@body('Read_orders')?['value']", {
+                 "w": "@item()?['WindowId']", "q": f"@if({ACTIVE}, item()?['MadeToOrderQty'], 0)"}), after=[]))
+    s.add("Load_menu", condition(f"@equals({mode}, 'full')", dict(reads)))
     s.add("State", compose({
-        "mode": "@outputs('Mode')",
-        "date": "@outputs('Day')",
+        "mode": f"@{mode}",
         "isStaff": f"@{IS_STAFF}",
         "menu": f"@coalesce(body('Read_menu')?['value'], {NO_ROWS})",
         "windows": f"@coalesce(body('Read_windows')?['value'], {NO_ROWS})",
-        "load": "@body('Window_load')",
+        "load": f"@coalesce(body('Window_load'), {NO_ROWS})",
         "mine": "@body('Mine')",
-        "queue": f"@if({IS_STAFF}, body('Read_orders')?['value'], {NO_ROWS})",
+        "queue": f"@if(and({IS_STAFF}, equals({mode}, 'queue')), body('Read_orders')?['value'], {NO_ROWS})",
     }))
     s.add("Respond", respond("@{string(outputs('State'))}"))
     return definition(APP_TRIGGER, s)

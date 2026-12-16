@@ -106,7 +106,15 @@ def test_staff_see_the_queue(site):
     place(site, ANA, {"Latte": 1})
     seen = state(site, OWNER, "queue")
     assert seen["isStaff"] is True and [o["Title"] for o in seen["queue"]] == ["L001"]
-    assert state(site, OWNER, "queue", date="2026-12-14")["queue"] == []
+    site.edit("CoffeeOrders", 1, BusinessDate="2026-12-14")
+    assert state(site, OWNER, "queue")["queue"] == []
+
+
+def test_queue_refresh_stays_small(site):
+    """The queue screen refreshes all day, and each action counts towards the daily request limit."""
+    run = Run(GET, site, OWNER, {"mode": "queue"})
+    run.finish()
+    assert sum(step["status"] != "Skipped" for step in run.results.values()) <= 7
 
 
 def test_history_only_returns_own_orders(site):
